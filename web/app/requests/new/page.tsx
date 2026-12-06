@@ -7,9 +7,14 @@ import Link from "next/link";
 export default function NewRequestPage() {
   const [status, setStatus] = useState<{ success: boolean; message: string } | null>(null);
 
-  async function handleSubmit(formData: FormData) {
+    async function handleSubmit(formData: FormData) {
     const res = await createLeaveRequest(formData);
     setStatus(res);
+    if (res.success) {
+      setTimeout(() => {
+        window.location.href = "/requests";
+      }, 500);
+    }
   }
 
   return (
