@@ -74,13 +74,13 @@ def cancel_leave_request(request_id: int) -> str:
     with get_db() as conn:
         req = conn.execute("SELECT status FROM leave_requests WHERE id = ?", (request_id,)).fetchone()
         if not req:
-            raise ToolError(f"Заявка №{request_id} не найдена.")
+            raise ToolError(f"Заявка №{request_id} не найдена в базе данных. Проверьте номер.")
         if req['status'] == 'cancelled':
-            raise ToolError(f"Заявка №{request_id} уже отменена.")
+            raise ToolError(f"Заявка №{request_id} уже отменена ранее.")
             
         conn.execute("UPDATE leave_requests SET status = 'cancelled' WHERE id = ?", (request_id,))
         conn.commit()
-    return f"Заявка №{request_id} отменена."
+    return f"Заявка №{request_id} успешно отменена."
 
 @mcp.tool()
 async def get_currency_rate(currency: str = "USD") -> str:

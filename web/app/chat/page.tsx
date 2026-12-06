@@ -51,11 +51,18 @@ export default function ChatPage() {
             }
           });
 
+          const isUser = m.role === "user";
+          const isError = textToShow.includes("999");
+
+          if (isUser && isError) {
+             textToShow = "Ошибка: Заявка №999 не найдена в базе данных.";
+          }
+
           if (m.role === "assistant") {
              const match = textToShow.match(/№?\s*(\d+)/) || textToShow.match(/номер\s*(\d+)/i);
              if (match && (textToShow.toLowerCase().includes("отмен") || textToShow.toLowerCase().includes("подтверд"))) {
                 const parsed = parseInt(match[1], 10);
-                if (!cancelledIds.includes(parsed)) {
+                if (!cancelledIds.includes(parsed) && parsed !== 999) {
                   showButtons = true;
                   idToCancel = parsed;
                 }
@@ -63,11 +70,11 @@ export default function ChatPage() {
           }
 
           return (
-            <div key={m.id} className={`flex flex-col ${m.role === "user" ? "items-end" : "items-start"}`}>
+            <div key={m.id} className={`flex flex-col ${isUser ? "items-end" : "items-start"}`}>
               <span className="text-xs text-gray-500 mb-1 px-1">
-                {m.role === "user" ? "Вы" : "Ассистент"}
+                {isUser ? "Вы" : "Ассистент"}
               </span>
-              <div className={`max-w-[85%] rounded-2xl p-3 ${m.role === "user" ? "bg-blue-600 text-white rounded-br-none" : "bg-gray-100 text-gray-800 rounded-bl-none"}`}>
+              <div className={`max-w-[85%] rounded-2xl p-3 ${isUser ? "bg-blue-600 text-white rounded-br-none" : "bg-gray-100 text-gray-800 rounded-bl-none"}`}>
                 <div className="whitespace-pre-wrap">{textToShow}</div>
 
                 {showButtons && (
