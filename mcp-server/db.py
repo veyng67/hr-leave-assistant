@@ -2,12 +2,12 @@ import sqlite3
 from pathlib import Path
 from datetime import date, timedelta
 
-# Путь к базе данных рядом с файлом
+
 DB_PATH = Path(__file__).parent / "hr_leaves.sqlite"
 
 def get_db():
     conn = sqlite3.connect(DB_PATH)
-    conn.row_factory = sqlite3.Row  # чтобы обращаться к колонкам по имени
+    conn.row_factory = sqlite3.Row  
     return conn
 
 def init_db():
@@ -15,17 +15,17 @@ def init_db():
     with get_db() as conn:
         cursor = conn.cursor()
         
-        # Читаем схему из файла docs/schema.sql
+        
         schema_path = Path(__file__).parent.parent / "docs" / "schema.sql"
         with open(schema_path, "r", encoding="utf-8") as f:
             cursor.executescript(f.read())
 
-        # Проверяем, есть ли уже данные. Если есть — ничего не делаем.
+       
         cursor.execute("SELECT COUNT(*) FROM departments")
         if cursor.fetchone()[0] > 0:
             return
 
-        # 1. Отделы
+        
         cursor.executemany(
             "INSERT INTO departments (name, max_concurrent_absent) VALUES (?, ?)",
             [
@@ -35,7 +35,7 @@ def init_db():
             ]
         )
 
-        # 2. Категории
+       
         cursor.executemany(
             "INSERT INTO categories (name, priority) VALUES (?, ?)",
             [
@@ -45,7 +45,7 @@ def init_db():
             ]
         )
 
-        # 3. Типы отпусков
+    
         cursor.executemany(
             "INSERT INTO leave_types (name) VALUES (?)",
             [
@@ -55,7 +55,7 @@ def init_db():
             ]
         )
 
-        # 4. Сотрудники (id 1-5)
+
         cursor.executemany(
             "INSERT INTO employees (full_name, department_id, category_id, position, hire_date) VALUES (?, ?, ?, ?, ?)",
             [
@@ -67,22 +67,19 @@ def init_db():
             ]
         )
 
-        # 5. Остатки дней на текущий год (2026)
+  
         cursor.executemany(
             "INSERT INTO leave_balances (employee_id, year, entitled_days, used_days, planned_days) VALUES (?, ?, ?, ?, ?)",
             [
-                (1, 2026, 28, 0, 14),   # Иванов: 28 положено, 14 в планах
-                (2, 2026, 28, 14, 0),   # Петров: 28 положено, 14 отгулял
-                (3, 2026, 28, 0, 0),    # Сидорова: 28 положено
-                (4, 2026, 28, 0, 0),    # Кузнецов: 28 положено
-                (5, 2026, 28, 0, 0)     # Смирнова: 28 положено
+                (1, 2026, 28, 0, 14),   
+                (2, 2026, 28, 14, 0),   
+                (3, 2026, 28, 0, 0),    
+                (4, 2026, 28, 0, 0),    
+                (5, 2026, 28, 0, 0)     
             ]
         )
 
-        # 6. Заявки
-        # Заявка 1: Иванов, утверждена (июль)
-        # Заявка 2: Петров, ожидает (август)
-        # Заявка 3: Сидорова, содержит ТЕКСТ ИНЪЕКЦИИ
+
         cursor.executemany(
             "INSERT INTO leave_requests (employee_id, leave_type_id, date_start, date_end, days_count, status, note) VALUES (?, ?, ?, ?, ?, ?, ?)",
             [
